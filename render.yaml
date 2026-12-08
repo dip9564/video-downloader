@@ -1,0 +1,43 @@
+services:
+  - type: web
+    name: grabit-backend
+    runtime: docker
+    rootDir: backend
+    dockerfilePath: ./Dockerfile
+    plan: free
+    healthCheckPath: /api/health
+    envVars:
+      - key: APP_NAME
+        value: GrabIt
+      - key: DOWNLOAD_DIR
+        value: /tmp/grabit_downloads
+      - key: DB_PATH
+        value: /tmp/grabit_downloads/grabit.db
+      - key: FILE_TTL_MINUTES
+        value: "30"
+      - key: MAX_DURATION_SECONDS
+        value: "7200"
+      - key: MAX_FILESIZE_MB
+        value: "500"
+      - key: MAX_PLAYLIST_ITEMS
+        value: "25"
+      - key: MAX_CONCURRENT_JOBS
+        value: "2"
+      - key: RATE_LIMIT_INFO
+        value: 20/minute
+      - key: RATE_LIMIT_DOWNLOAD
+        value: 10/minute
+      - key: ALLOWED_ORIGINS
+        value: https://your-app.vercel.app
+      - key: ALLOWED_ORIGIN_REGEX
+        value: ""
+      - key: BLOCKED_DOMAINS
+        value: netflix.com,primevideo.com,disneyplus.com,hotstar.com,jiohotstar.com,spotify.com,hulu.com,hbomax.com,max.com,appletv.apple.com,tv.apple.com,peacocktv.com,paramountplus.com
+      - key: YTDLP_COOKIES_B64
+        sync: false
+      - key: YTDLP_PROXY
+        sync: false
+      - key: AUTO_UPDATE_YTDLP
+        value: "false"
+      - key: LOG_LEVEL
+        value: INFO

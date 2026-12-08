@@ -1,0 +1,107 @@
+{
+  "app": {
+    "tagline": "Paste a video link, pick your format, save in seconds.",
+    "legalNotice": "Only download content you own or have permission to download.",
+    "coldStartTitle": "Waking up the server…",
+    "coldStartBody": "Free-tier cold start can take up to 60 seconds. Actions will unlock automatically."
+  },
+  "nav": {
+    "home": "Home",
+    "queue": "Queue",
+    "history": "History",
+    "settings": "Settings"
+  },
+  "input": {
+    "placeholder": "Paste video or playlist URL…",
+    "paste": "Paste",
+    "clear": "Clear",
+    "fetch": "Fetch Info",
+    "invalidUrl": "Please enter a valid http:// or https:// link."
+  },
+  "tabs": {
+    "video": "Video",
+    "audio": "Audio",
+    "thumbnail": "Thumbnail",
+    "gif": "GIF"
+  },
+  "picker": {
+    "container": "Format",
+    "bitrate": "Audio Quality",
+    "trimTitle": "Trim clip (optional)",
+    "startTime": "Start",
+    "endTime": "End",
+    "gifHint": "Creates a smooth 480px GIF (max 15 seconds).",
+    "thumbHint": "Downloads the highest-resolution cover image as JPG.",
+    "downloadBtn": "Download Now",
+    "downloadingBtn": "Starting…"
+  },
+  "playlist": {
+    "badge": "Playlist",
+    "showingCap": "Showing first {{count}} of {{total}} items",
+    "selectAll": "Select All",
+    "selectNone": "Clear",
+    "asZip": "Bundle into one ZIP",
+    "downloadSelected": "Download Selected ({{count}})"
+  },
+  "progress": {
+    "queued": "Queued",
+    "downloading": "Downloading",
+    "merging": "Merging",
+    "converting": "Converting",
+    "done": "Ready",
+    "error": "Failed",
+    "cancelled": "Cancelled",
+    "speed": "Speed",
+    "eta": "ETA",
+    "size": "Size",
+    "save": "Save File",
+    "cancel": "Cancel",
+    "retry": "Retry",
+    "remove": "Remove"
+  },
+  "queue": {
+    "title": "Download Queue",
+    "emptyTitle": "Queue is empty",
+    "emptyBody": "Your active and recent downloads will appear here with live progress."
+  },
+  "history": {
+    "title": "Download History",
+    "clearAll": "Clear History",
+    "downloadAgain": "Download Again",
+    "emptyTitle": "No downloads yet",
+    "emptyBody": "Completed downloads are saved privately on this device for quick access."
+  },
+  "settings": {
+    "title": "Settings",
+    "theme": "Appearance",
+    "themeSystem": "System",
+    "themeLight": "Light",
+    "themeDark": "Dark",
+    "defaultQuality": "Default Video Quality",
+    "defaultFormat": "Default Format",
+    "autoSave": "Auto-save when complete",
+    "autoSaveDesc": "Automatically trigger browser download when processing finishes.",
+    "language": "Language",
+    "legalLinks": "Legal & Copyright"
+  },
+  "consent": {
+    "title": "Before your first download",
+    "body": "Please confirm that you will only use this tool to download content you own, created, or have explicit permission from the rights holder to save.",
+    "checkbox": "I understand and agree to the Terms of Service and Copyright Policy.",
+    "continue": "Accept & Continue",
+    "cancel": "Cancel"
+  },
+  "install": {
+    "title": "Install GrabIt",
+    "body": "Add to your home screen to share video links directly from other apps.",
+    "button": "Install",
+    "iosHint": "Tap Share → Add to Home Screen"
+  },
+  "legal": {
+    "terms": "Terms of Service",
+    "privacy": "Privacy Policy",
+    "dmca": "DMCA / Report",
+    "submitReport": "Submit Copyright Report",
+    "reportSent": "Report received. Reference ID:"
+  }
+}
