@@ -66,6 +66,7 @@ export interface DownloadRequestPayload {
   audio_bitrate?: 128 | 192 | 320;
   trim_start?: number;
   trim_end?: number;
+  duration_hint?: number;
   title_hint?: string;
   thumbnail_hint?: string;
 }

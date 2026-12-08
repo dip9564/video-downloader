@@ -25,6 +25,63 @@ from app.services.ytdlp_service import DownloadCancelledError, execute_download_
 
 logger = logging.getLogger(__name__)
 
+_SHORT_VIDEO_MAX_SECONDS = 900.0  # 15 minutes
+
+
+class WeightedSlotPool:
+    """Adaptive concurrency pool: light tasks use 1 slot, heavy tasks use all slots."""
+
+    def __init__(self, capacity: int) -> None:
+        self.capacity = max(1, capacity)
+        self.used = 0
+        self._cond = asyncio.Condition()
+
+    async def acquire(self, weight: int, cancel_event: Optional[threading.Event] = None) -> int:
+        w = min(max(1, weight), self.capacity)
+        async with self._cond:
+            while self.used + w > self.capacity:
+                if cancel_event and cancel_event.is_set():
+                    raise DownloadCancelledError("Cancelled while queued")
+                await self._cond.wait()
+            if cancel_event and cancel_event.is_set():
+                raise DownloadCancelledError("Cancelled while queued")
+            self.used += w
+            return w
+
+    async def release(self, weight: int) -> None:
+        async with self._cond:
+            self.used = max(0, self.used - weight)
+            self._cond.notify_all()
+
+    async def wake(self) -> None:
+        async with self._cond:
+            self._cond.notify_all()
+
+
+def compute_job_weight(req: DownloadRequest, capacity: int) -> int:
+    if capacity <= 1:
+        return 1
+    if req.kind in (JobKind.AUDIO, JobKind.THUMBNAIL, JobKind.GIF):
+        return 1
+    if req.kind == JobKind.ZIP:
+        return capacity
+
+    # VIDEO: light if trimmed <= 15m, or known <= 15m and <= 720p
+    if req.trim_end is not None:
+        trimmed_len = req.trim_end - (req.trim_start or 0.0)
+        if trimmed_len <= _SHORT_VIDEO_MAX_SECONDS and (req.height is None or req.height <= 720):
+            return 1
+        return capacity
+
+    if (
+        req.duration_hint is not None
+        and req.duration_hint <= _SHORT_VIDEO_MAX_SECONDS
+        and (req.height is None or req.height <= 720)
+    ):
+        return 1
+
+    return capacity
+
 
 class JobManager:
     def __init__(
@@ -36,7 +93,7 @@ class JobManager:
         self.store = store
         self.settings = settings
         self.cookie_path = cookie_path
-        self.semaphore = asyncio.Semaphore(settings.MAX_CONCURRENT_JOBS)
+        self.slot_pool = WeightedSlotPool(settings.MAX_CONCURRENT_JOBS)
         self.executor = ThreadPoolExecutor(max_workers=settings.MAX_CONCURRENT_JOBS + 2)
         self._cancel_events: Dict[str, threading.Event] = {}
         self._tasks: Dict[str, asyncio.Task] = {}
@@ -256,33 +313,33 @@ class JobManager:
             snapshot = job.model_copy()
             asyncio.run_coroutine_threadsafe(self._persist_and_notify(snapshot), loop)
 
+        acquired_weight = 0
         try:
-            async with self.semaphore:
-                if cancel_event.is_set():
-                    raise DownloadCancelledError("Cancelled while queued")
+            weight = compute_job_weight(req, self.slot_pool.capacity)
+            acquired_weight = await self.slot_pool.acquire(weight, cancel_event)
 
-                final_path, filename, mime = await loop.run_in_executor(
-                    self.executor,
-                    execute_download_job,
-                    req,
-                    workdir,
-                    self.settings,
-                    self.cookie_path,
-                    cancel_event,
-                    on_progress,
-                )
+            final_path, filename, mime = await loop.run_in_executor(
+                self.executor,
+                execute_download_job,
+                req,
+                workdir,
+                self.settings,
+                self.cookie_path,
+                cancel_event,
+                on_progress,
+            )
 
-                finished_flag.set()
-                job.status = JobStatus.DONE
-                job.progress = 100.0
-                job.speed = None
-                job.eta = 0
-                job.filename = filename
-                job.file_path = str(final_path)
-                job.file_size = final_path.stat().st_size
-                job.mime_type = mime
-                job.updated_at = datetime.now(timezone.utc)
-                await self._persist_and_notify(job.model_copy())
+            finished_flag.set()
+            job.status = JobStatus.DONE
+            job.progress = 100.0
+            job.speed = None
+            job.eta = 0
+            job.filename = filename
+            job.file_path = str(final_path)
+            job.file_size = final_path.stat().st_size
+            job.mime_type = mime
+            job.updated_at = datetime.now(timezone.utc)
+            await self._persist_and_notify(job.model_copy())
 
         except DownloadCancelledError:
             finished_flag.set()
@@ -302,6 +359,8 @@ class JobManager:
             job.updated_at = datetime.now(timezone.utc)
             await self._persist_and_notify(job.model_copy())
         finally:
+            if acquired_weight:
+                await self.slot_pool.release(acquired_weight)
             finished_flag.set()
             self._cancel_events.pop(job.job_id, None)
 
@@ -406,6 +465,7 @@ class JobManager:
         ev = self._cancel_events.get(job_id)
         if ev:
             ev.set()
+            await self.slot_pool.wake()
         if job.status == JobStatus.QUEUED:
             job.status = JobStatus.CANCELLED
             job.error_code = ErrorCode.JOB_CANCELLED.value

@@ -98,7 +98,7 @@ cd frontend && npm run build
 | `DOWNLOAD_DIR` | `/tmp/grabit_downloads` | Temporary directory for downloaded media |
 | `DB_PATH` | `/tmp/grabit_downloads/grabit.db` | SQLite database file path |
 | `FILE_TTL_MINUTES` | `30` | Minutes before files & job records are auto-deleted |
-| `MAX_DURATION_SECONDS` | `7200` | Maximum video duration (2 hours) |
+| `MAX_DURATION_SECONDS` | `10800` | Maximum video duration (3 hours) |
 | `MAX_FILESIZE_MB` | `500` | Maximum file size in MB |
 | `MAX_PLAYLIST_ITEMS` | `25` | Max playlist items selectable per batch |
 | `MAX_CONCURRENT_JOBS` | `2` | Max parallel downloads (semaphore) |

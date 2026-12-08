@@ -65,6 +65,7 @@ export function QualityList({ info, submitting, onDownload }: QualityListProps) 
   const handleStart = () => {
     const common = {
       url: info.url,
+      duration_hint: info.duration ?? undefined,
       title_hint: info.title,
       thumbnail_hint: info.thumbnail || undefined,
     };

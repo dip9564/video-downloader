@@ -25,7 +25,7 @@ class Settings(BaseSettings):
     FILE_TTL_MINUTES: int = Field(default=30, ge=1)
 
     # Limits & Concurrency
-    MAX_DURATION_SECONDS: int = Field(default=7200, ge=60)
+    MAX_DURATION_SECONDS: int = Field(default=10800, ge=60)
     MAX_FILESIZE_MB: int = Field(default=500, ge=10)
     MAX_PLAYLIST_ITEMS: int = Field(default=25, ge=1, le=100)
     MAX_CONCURRENT_JOBS: int = Field(default=2, ge=1, le=10)

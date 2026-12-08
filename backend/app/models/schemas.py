@@ -83,6 +83,7 @@ class DownloadRequest(BaseModel):
     audio_bitrate: Optional[Literal[128, 192, 320]] = 192
     trim_start: Optional[float] = Field(default=None, ge=0)
     trim_end: Optional[float] = Field(default=None, gt=0)
+    duration_hint: Optional[float] = Field(default=None, ge=0)
     title_hint: Optional[str] = Field(default=None, max_length=200)
     thumbnail_hint: Optional[str] = Field(default=None, max_length=2048)
 

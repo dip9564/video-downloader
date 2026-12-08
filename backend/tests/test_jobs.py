@@ -242,3 +242,63 @@ def test_unhandled_exception_returns_json_without_attachment_header(tmp_path: Pa
         data = resp.json()
         assert data["code"] == "INTERNAL_ERROR"
         assert "message" in data
+
+
+@pytest.mark.asyncio
+async def test_adaptive_weighted_concurrency(tmp_path: Path, monkeypatch):
+    dl_dir = tmp_path / "downloads"
+    db_path = tmp_path / "adaptive.db"
+    settings = Settings(DOWNLOAD_DIR=str(dl_dir), DB_PATH=str(db_path), MAX_CONCURRENT_JOBS=2)
+    store = SQLiteJobStore(db_path)
+    manager = JobManager(store=store, settings=settings)
+    await manager.startup()
+
+    monkeypatch.setattr("app.services.job_manager.validate_url_with_redirects", lambda u, blocked_domains=None: u)
+
+    import threading
+    lock = threading.Lock()
+    state = {"active": 0, "peak": 0}
+
+    def fake_exec(req, workdir, settings, cookie_path, cancel_event, on_progress):
+        workdir.mkdir(parents=True, exist_ok=True)
+        with lock:
+            state["active"] += 1
+            state["peak"] = max(state["peak"], state["active"])
+        time.sleep(0.15)
+        with lock:
+            state["active"] -= 1
+        out = workdir / "out.mp4"
+        out.write_bytes(b"ok")
+        return out, "out.mp4", "video/mp4"
+
+    monkeypatch.setattr("app.services.job_manager.execute_download_job", fake_exec)
+
+    try:
+        # 1. Two light jobs (audio / short 720p video) should run concurrently (peak == 2)
+        j1 = await manager.submit_download(DownloadRequest(url="https://example.com/a", kind=JobKind.AUDIO))
+        j2 = await manager.submit_download(
+            DownloadRequest(url="https://example.com/b", kind=JobKind.VIDEO, height=720, duration_hint=120)
+        )
+        for _ in range(40):
+            s1 = await manager.get_job(j1.job_id)
+            s2 = await manager.get_job(j2.job_id)
+            if s1 and s2 and s1.status == JobStatus.DONE and s2.status == JobStatus.DONE:
+                break
+            await __import__("asyncio").sleep(0.05)
+        assert state["peak"] == 2
+
+        # 2. Heavy job (1080p / >15m) should run exclusively (peak == 1) while light job waits
+        state["peak"] = 0
+        h1 = await manager.submit_download(
+            DownloadRequest(url="https://example.com/h", kind=JobKind.VIDEO, height=1080, duration_hint=3600)
+        )
+        l1 = await manager.submit_download(DownloadRequest(url="https://example.com/l", kind=JobKind.AUDIO))
+        for _ in range(60):
+            sh = await manager.get_job(h1.job_id)
+            sl = await manager.get_job(l1.job_id)
+            if sh and sl and sh.status == JobStatus.DONE and sl.status == JobStatus.DONE:
+                break
+            await __import__("asyncio").sleep(0.05)
+        assert state["peak"] == 1
+    finally:
+        await manager.shutdown()

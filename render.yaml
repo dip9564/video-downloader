@@ -16,7 +16,7 @@ services:
       - key: FILE_TTL_MINUTES
         value: "30"
       - key: MAX_DURATION_SECONDS
-        value: "7200"
+        value: "10800"
       - key: MAX_FILESIZE_MB
         value: "500"
       - key: MAX_PLAYLIST_ITEMS
