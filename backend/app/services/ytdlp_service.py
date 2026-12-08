@@ -73,6 +73,7 @@ def _base_ydl_opts(settings: Settings, cookie_path: Optional[Path]) -> Dict[str,
         "fragment_retries": settings.YTDLP_RETRIES,
         "noplaylist": True,
         "geo_bypass": True,
+        "postprocessor_args": {"ffmpeg": ["-threads", "2"]},
     }
     if settings.YTDLP_PROXY.strip():
         opts["proxy"] = settings.YTDLP_PROXY.strip()
@@ -356,6 +357,8 @@ def _find_downloaded_file(workdir: Path, exclude_names: Optional[set] = None) ->
 
 
 def _run_ffmpeg_cmd(cmd: List[str], cancel_event: threading.Event) -> None:
+    if cmd and cmd[0] == "ffmpeg" and "-threads" not in cmd:
+        cmd = [cmd[0], "-threads", "2", *cmd[1:]]
     proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
     while proc.poll() is None:
         if cancel_event.is_set():
