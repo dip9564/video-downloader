@@ -77,10 +77,12 @@ def classify_ytdlp_error(exc: Exception) -> AppError:
         or "cookies" in msg
         or "confirm you’re not a bot" in msg
         or "confirm you're not a bot" in msg
+        or "page needs to be reloaded" in msg
+        or "po token" in msg
     ):
         return AppError(
             ErrorCode.PRIVATE_OR_LOGIN_REQUIRED,
-            "This video is private, members-only, or requires authentication.",
+            "YouTube requested verification or fresh cookies for this server IP.",
             status_code=422,
         )
     if "unsupported url" in msg or "no suitable extractor" in msg:

@@ -259,17 +259,73 @@ def normalize_info(info: Dict[str, Any], original_url: str, max_playlist_items: 
     )
 
 
+def _is_youtube_client_retryable(exc: Exception) -> bool:
+    if isinstance(exc, (DownloadCancelledError, AppError)):
+        return False
+    msg = str(exc).lower()
+    return any(
+        needle in msg
+        for needle in (
+            "page needs to be reloaded",
+            "requested format is not available",
+            "po token",
+            "cookies",
+            "sign in",
+            "confirm you're not a bot",
+            "confirm you’re not a bot",
+        )
+    )
+
+
+def _run_ydl_with_fallbacks(
+    base_opts: Dict[str, Any],
+    runner: Callable[[yt_dlp.YoutubeDL], Any],
+    url: str,
+    cookie_path: Optional[Path],
+) -> Any:
+    attempts: List[Dict[str, Any]] = [dict(base_opts)]
+
+    alt_clients = {"youtube": {"player_client": ["mweb", "android", "android_vr"]}}
+    opts_alt = dict(base_opts)
+    opts_alt["extractor_args"] = {**(base_opts.get("extractor_args") or {}), **alt_clients}
+    attempts.append(opts_alt)
+
+    if cookie_path and cookie_path.exists():
+        opts_no_cookie = dict(opts_alt)
+        opts_no_cookie.pop("cookiefile", None)
+        attempts.append(opts_no_cookie)
+
+    last_exc: Optional[Exception] = None
+    for idx, opts in enumerate(attempts):
+        try:
+            with yt_dlp.YoutubeDL(opts) as ydl:
+                return runner(ydl)
+        except DownloadCancelledError:
+            raise
+        except AppError:
+            raise
+        except Exception as exc:
+            last_exc = exc
+            if idx == 0 and not _is_youtube_client_retryable(exc):
+                break
+            logger.warning("yt-dlp attempt %d failed for %s: %s", idx + 1, url, exc)
+
+    assert last_exc is not None
+    raise classify_ytdlp_error(last_exc) from last_exc
+
+
 def fetch_media_info(url: str, settings: Settings, cookie_path: Optional[Path]) -> InfoResponse:
     opts = _base_ydl_opts(settings, cookie_path)
     opts["noplaylist"] = False
     opts["extract_flat"] = "in_playlist"
     opts["playlistend"] = settings.MAX_PLAYLIST_ITEMS + 5
 
-    try:
-        with yt_dlp.YoutubeDL(opts) as ydl:
-            info = ydl.extract_info(url, download=False)
-    except Exception as exc:
-        raise classify_ytdlp_error(exc) from exc
+    info = _run_ydl_with_fallbacks(
+        opts,
+        lambda ydl: ydl.extract_info(url, download=False),
+        url,
+        cookie_path,
+    )
 
     if not info:
         raise AppError(ErrorCode.NOT_FOUND, "Could not retrieve metadata for this URL.", status_code=404)
@@ -332,11 +388,12 @@ def execute_download_job(
 
     # First extract metadata cleanly so we enforce duration/live/DRM limits and get title
     opts_info = _base_ydl_opts(settings, cookie_path)
-    try:
-        with yt_dlp.YoutubeDL(opts_info) as ydl:
-            info = ydl.extract_info(req.url, download=False)
-    except Exception as exc:
-        raise classify_ytdlp_error(exc) from exc
+    info = _run_ydl_with_fallbacks(
+        opts_info,
+        lambda ydl: ydl.extract_info(req.url, download=False),
+        req.url,
+        cookie_path,
+    )
 
     if not info:
         raise AppError(ErrorCode.NOT_FOUND, "Video metadata could not be loaded.", status_code=404)
@@ -468,13 +525,12 @@ def execute_download_job(
                 ],
             }
         )
-        try:
-            with yt_dlp.YoutubeDL(ydl_opts) as ydl:
-                ydl.download([req.url])
-        except DownloadCancelledError:
-            raise
-        except Exception as exc:
-            raise classify_ytdlp_error(exc) from exc
+        _run_ydl_with_fallbacks(
+            ydl_opts,
+            lambda ydl: ydl.download([req.url]),
+            req.url,
+            cookie_path,
+        )
 
         out_file = _find_downloaded_file(workdir)
         if not out_file:
@@ -516,13 +572,12 @@ def execute_download_job(
         }
     )
 
-    try:
-        with yt_dlp.YoutubeDL(ydl_opts) as ydl:
-            ydl.download([req.url])
-    except DownloadCancelledError:
-        raise
-    except Exception as exc:
-        raise classify_ytdlp_error(exc) from exc
+    _run_ydl_with_fallbacks(
+        ydl_opts,
+        lambda ydl: ydl.download([req.url]),
+        req.url,
+        cookie_path,
+    )
 
     downloaded_file = _find_downloaded_file(workdir)
     if not downloaded_file:
