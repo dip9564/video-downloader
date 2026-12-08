@@ -4,12 +4,14 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     PIP_NO_CACHE_DIR=1
 
-# Install ffmpeg, nodejs (for yt-dlp JS challenge solver), and CA certificates
+# Install ffmpeg and CA certificates
 RUN apt-get update && apt-get install -y --no-install-recommends \
     ffmpeg \
-    nodejs \
     ca-certificates \
     && rm -rf /var/lib/apt/lists/*
+
+# Install Deno (official recommended JS runtime for yt-dlp YouTube EJS solver)
+COPY --from=denoland/deno:bin /deno /usr/local/bin/deno
 
 # Create non-root user
 RUN useradd -m -u 10001 grabit

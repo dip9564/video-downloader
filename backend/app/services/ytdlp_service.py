@@ -78,11 +78,11 @@ def _base_ydl_opts(settings: Settings, cookie_path: Optional[Path]) -> Dict[str,
         opts["proxy"] = settings.YTDLP_PROXY.strip()
     if cookie_path and cookie_path.exists():
         opts["cookiefile"] = str(cookie_path)
-    if shutil.which("node"):
-        opts["js_runtimes"] = {"node": {}}
-        opts["remote_components"] = ["ejs:github"]
-    elif shutil.which("deno"):
+    if shutil.which("deno"):
         opts["js_runtimes"] = {"deno": {}}
+        opts["remote_components"] = ["ejs:github"]
+    elif shutil.which("node"):
+        opts["js_runtimes"] = {"node": {}}
         opts["remote_components"] = ["ejs:github"]
     return opts
 
