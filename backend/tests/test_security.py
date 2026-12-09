@@ -9,6 +9,7 @@ from app.core.security import (
     sanitize_filename,
     sanitize_full_filename,
     validate_url_syntax_and_ssrf,
+    validate_url_with_redirects,
 )
 
 
@@ -82,3 +83,43 @@ def test_content_disposition_ascii_fallback_and_rfc5987():
     assert 'filename="grabit_download.mp3"' in header
     assert "filename*=UTF-8''" in header
     assert ascii_fallback_filename('Hello /\\:*?"<>| 🔥 世界.mp4').endswith(".mp4")
+
+
+def test_validate_url_with_redirects_blocks_evil_hop_and_keeps_original(monkeypatch):
+    import httpx
+    from app.core import security
+
+    monkeypatch.setattr(security, "validate_url_syntax_and_ssrf", lambda u, blocked_domains=None: _real_or_check(u, blocked_domains))
+
+    def _real_or_check(u, blocked_domains=None):
+        if "127.0.0.1" in u:
+            raise AppError(ErrorCode.SSRF_BLOCKED, "blocked", status_code=400)
+        return u
+
+    class FakeResp:
+        def __init__(self, status_code, location=None):
+            self.status_code = status_code
+            self.headers = {"location": location} if location else {}
+
+    class FakeClientSafe:
+        def __init__(self, **_kwargs):
+            pass
+        def __enter__(self):
+            return self
+        def __exit__(self, *_args):
+            pass
+        def head(self, _url):
+            return FakeResp(302, "https://www.facebook.com/login/?next=123")
+
+    monkeypatch.setattr(httpx, "Client", FakeClientSafe)
+    out = validate_url_with_redirects("https://www.facebook.com/share/v/abc123/")
+    assert out == "https://www.facebook.com/share/v/abc123/"
+
+    class FakeClientEvil(FakeClientSafe):
+        def head(self, _url):
+            return FakeResp(302, "http://127.0.0.1/admin")
+
+    monkeypatch.setattr(httpx, "Client", FakeClientEvil)
+    with pytest.raises(AppError) as exc:
+        validate_url_with_redirects("https://example.com/redir")
+    assert exc.value.code == ErrorCode.SSRF_BLOCKED

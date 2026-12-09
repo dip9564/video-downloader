@@ -28,15 +28,25 @@ export function SettingsSheet() {
   ];
 
   return (
-    <div className="space-y-4">
-      <h2 className="text-lg font-bold text-ink">{t('settings.title')}</h2>
+    <div className="space-y-5">
+      <h1 className="font-display text-2xl font-bold tracking-tight text-ink">
+        {t('settings.title')}
+      </h1>
+
+      {/* Language at top as requested */}
+      <section className="surface-card space-y-3 p-4">
+        <p className="text-xs font-semibold uppercase tracking-wider text-ink-3">
+          {t('settings.language')}
+        </p>
+        <LanguageSwitcher />
+      </section>
 
       {/* Theme */}
-      <div className="glass-card rounded-3xl p-4 shadow-soft">
-        <p className="mb-3 text-xs font-semibold uppercase tracking-wider text-ink-muted">
+      <section className="surface-card space-y-3 p-4">
+        <p className="text-xs font-semibold uppercase tracking-wider text-ink-3">
           {t('settings.theme')}
         </p>
-        <div className="grid grid-cols-3 gap-2">
+        <div className="grid grid-cols-3 gap-1 rounded-control bg-surface-2 p-1">
           {themes.map(({ id, label, Icon }) => {
             const active = theme === id;
             return (
@@ -44,30 +54,34 @@ export function SettingsSheet() {
                 key={id}
                 type="button"
                 onClick={() => setTheme(id)}
-                className={`flex min-h-[46px] items-center justify-center gap-2 rounded-2xl border text-xs font-semibold transition ${
-                  active
-                    ? 'border-indigo-500 bg-indigo-500/12 text-indigo-500'
-                    : 'border-slate-200/80 text-ink dark:border-zinc-800'
+                className={`relative flex min-h-[44px] items-center justify-center gap-2 rounded-chip text-xs font-semibold transition-colors duration-150 ${
+                  active ? 'bg-surface text-ink' : 'text-ink-2 hover:text-ink'
                 }`}
               >
-                <Icon className="h-4 w-4" />
-                {label}
+                <Icon className={`h-4 w-4 ${active ? 'text-accent' : ''}`} />
+                <span>{label}</span>
+                {active && (
+                  <span
+                    aria-hidden="true"
+                    className="absolute inset-x-3 bottom-0 h-[2px] bg-accent"
+                  />
+                )}
               </button>
             );
           })}
         </div>
-      </div>
+      </section>
 
       {/* Defaults */}
-      <div className="glass-card space-y-4 rounded-3xl p-4 shadow-soft">
+      <section className="surface-card space-y-4 p-4">
         <div>
-          <label className="mb-1.5 block text-xs font-semibold text-ink-muted">
+          <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-ink-3">
             {t('settings.defaultQuality')}
           </label>
           <select
             value={defaultQuality}
             onChange={(e) => setDefaultQuality(Number(e.target.value))}
-            className="min-h-[46px] w-full rounded-2xl border border-slate-200/80 bg-surface-elevated px-3 text-sm font-medium text-ink dark:border-zinc-800"
+            className="min-h-[44px] w-full rounded-control border border-border bg-surface-2 px-3 text-sm font-medium text-ink focus:border-accent focus:outline-none"
           >
             <option value={2160}>4K (2160p)</option>
             <option value={1440}>2K (1440p)</option>
@@ -79,13 +93,13 @@ export function SettingsSheet() {
         </div>
 
         <div>
-          <label className="mb-1.5 block text-xs font-semibold text-ink-muted">
+          <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-ink-3">
             {t('settings.defaultFormat')}
           </label>
           <select
             value={defaultFormat}
             onChange={(e) => setDefaultFormat(e.target.value as DefaultFormat)}
-            className="min-h-[46px] w-full rounded-2xl border border-slate-200/80 bg-surface-elevated px-3 text-sm font-medium text-ink dark:border-zinc-800"
+            className="min-h-[44px] w-full rounded-control border border-border bg-surface-2 px-3 text-sm font-medium text-ink focus:border-accent focus:outline-none"
           >
             <option value="mp4">MP4 (Video)</option>
             <option value="webm">WebM (Video)</option>
@@ -95,53 +109,59 @@ export function SettingsSheet() {
           </select>
         </div>
 
-        <label className="flex min-h-[48px] cursor-pointer items-center justify-between gap-3 rounded-2xl bg-surface-muted/60 p-3.5">
+        <div className="flex min-h-[48px] items-center justify-between gap-3 border-t border-border pt-3">
           <div>
             <p className="text-sm font-semibold text-ink">{t('settings.autoSave')}</p>
-            <p className="text-xs text-ink-muted">{t('settings.autoSaveDesc')}</p>
+            <p className="text-xs text-ink-3">{t('settings.autoSaveDesc')}</p>
           </div>
-          <input
-            type="checkbox"
-            checked={autoSave}
-            onChange={(e) => setAutoSave(e.target.checked)}
-            className="h-5 w-5 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
-          />
-        </label>
-      </div>
-
-      {/* Language */}
-      <div className="glass-card flex flex-wrap items-center justify-between gap-3 rounded-3xl p-4 shadow-soft">
-        <p className="text-sm font-semibold text-ink">{t('settings.language')}</p>
-        <LanguageSwitcher />
-      </div>
+          <button
+            type="button"
+            role="switch"
+            aria-checked={autoSave}
+            aria-label={t('settings.autoSave')}
+            onClick={() => setAutoSave(!autoSave)}
+            className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors duration-150 ${
+              autoSave ? 'bg-accent' : 'bg-border-strong'
+            }`}
+          >
+            <span
+              className={`inline-block h-4 w-4 transform rounded-full bg-surface transition-transform duration-150 ${
+                autoSave ? 'translate-x-6' : 'translate-x-1'
+              }`}
+            />
+          </button>
+        </div>
+      </section>
 
       {/* Legal links */}
-      <div className="glass-card space-y-2 rounded-3xl p-4 shadow-soft">
-        <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-ink-muted">
+      <section className="surface-card overflow-hidden">
+        <p className="border-b border-border px-4 py-3 text-xs font-semibold uppercase tracking-wider text-ink-3">
           {t('settings.legalLinks')}
         </p>
-        <Link
-          to="/legal?tab=terms"
-          className="flex min-h-[44px] items-center gap-2.5 rounded-2xl px-3 text-sm font-medium text-ink hover:bg-surface-muted"
-        >
-          <FileText className="h-4 w-4 text-indigo-500" />
-          {t('legal.terms')}
-        </Link>
-        <Link
-          to="/legal?tab=privacy"
-          className="flex min-h-[44px] items-center gap-2.5 rounded-2xl px-3 text-sm font-medium text-ink hover:bg-surface-muted"
-        >
-          <Shield className="h-4 w-4 text-indigo-500" />
-          {t('legal.privacy')}
-        </Link>
-        <Link
-          to="/legal?tab=dmca"
-          className="flex min-h-[44px] items-center gap-2.5 rounded-2xl px-3 text-sm font-medium text-ink hover:bg-surface-muted"
-        >
-          <Shield className="h-4 w-4 text-rose-500" />
-          {t('legal.dmca')}
-        </Link>
-      </div>
+        <div className="divide-y divide-border">
+          <Link
+            to="/legal?tab=terms"
+            className="flex min-h-[48px] items-center gap-3 px-4 text-sm font-medium text-ink transition-colors duration-150 hover:bg-surface-2 hover:text-accent"
+          >
+            <FileText className="h-4 w-4 text-ink-2" />
+            {t('legal.terms')}
+          </Link>
+          <Link
+            to="/legal?tab=privacy"
+            className="flex min-h-[48px] items-center gap-3 px-4 text-sm font-medium text-ink transition-colors duration-150 hover:bg-surface-2 hover:text-accent"
+          >
+            <Shield className="h-4 w-4 text-ink-2" />
+            {t('legal.privacy')}
+          </Link>
+          <Link
+            to="/legal?tab=dmca"
+            className="flex min-h-[48px] items-center gap-3 px-4 text-sm font-medium text-ink transition-colors duration-150 hover:bg-surface-2 hover:text-accent"
+          >
+            <Shield className="h-4 w-4 text-error" />
+            {t('legal.dmca')}
+          </Link>
+        </div>
+      </section>
     </div>
   );
 }

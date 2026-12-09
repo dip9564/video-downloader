@@ -82,7 +82,7 @@ def classify_ytdlp_error(exc: Exception) -> AppError:
     ):
         return AppError(
             ErrorCode.PRIVATE_OR_LOGIN_REQUIRED,
-            "YouTube requested verification or fresh cookies for this server IP.",
+            "This video is private, or the platform requested login/verification for this server IP.",
             status_code=422,
         )
     if "unsupported url" in msg or "no suitable extractor" in msg:

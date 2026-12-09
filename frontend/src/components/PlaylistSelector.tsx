@@ -47,12 +47,12 @@ export function PlaylistSelector({ info, submitting, onDownloadBatch }: Playlist
   };
 
   return (
-    <div className="glass-card space-y-4 rounded-3xl p-4 shadow-soft">
+    <div className="surface-card space-y-4 p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <ListVideo className="h-5 w-5 text-indigo-500" />
-          <span className="text-sm font-bold text-ink">{t('playlist.badge')}</span>
-          <span className="rounded-full bg-indigo-500/15 px-2.5 py-0.5 text-xs font-semibold text-indigo-500 tabular-nums">
+          <ListVideo className="h-5 w-5 text-accent" />
+          <span className="text-sm font-semibold text-ink">{t('playlist.badge')}</span>
+          <span className="rounded-chip bg-accent-tint px-2 py-0.5 text-xs font-semibold text-accent tabular-nums">
             {info.playlist_entries.length}
           </span>
         </div>
@@ -61,14 +61,14 @@ export function PlaylistSelector({ info, submitting, onDownloadBatch }: Playlist
           <button
             type="button"
             onClick={selectAll}
-            className="min-h-[36px] rounded-xl bg-surface-muted px-3 text-xs font-semibold text-ink hover:bg-slate-200 dark:hover:bg-zinc-700"
+            className="min-h-[40px] rounded-chip bg-surface-2 px-3 text-xs font-semibold text-ink transition-colors duration-150 hover:bg-border"
           >
             {t('playlist.selectAll')}
           </button>
           <button
             type="button"
             onClick={selectNone}
-            className="min-h-[36px] rounded-xl bg-surface-muted px-3 text-xs font-semibold text-ink-muted hover:text-ink"
+            className="min-h-[40px] rounded-chip px-3 text-xs font-medium text-ink-2 transition-colors duration-150 hover:bg-surface-2 hover:text-ink"
           >
             {t('playlist.selectNone')}
           </button>
@@ -76,7 +76,7 @@ export function PlaylistSelector({ info, submitting, onDownloadBatch }: Playlist
       </div>
 
       {info.playlist_count > info.playlist_entries.length && (
-        <p className="text-xs text-ink-muted">
+        <p className="text-xs text-ink-3">
           {t('playlist.showingCap', {
             count: info.playlist_entries.length,
             total: info.playlist_count,
@@ -84,7 +84,7 @@ export function PlaylistSelector({ info, submitting, onDownloadBatch }: Playlist
         </p>
       )}
 
-      <div className="max-h-72 space-y-2 overflow-y-auto pr-1">
+      <div className="max-h-72 divide-y divide-border overflow-y-auto rounded-control border border-border">
         {info.playlist_entries.map((entry) => {
           const checked = selectedIds.includes(entry.id);
           return (
@@ -92,23 +92,21 @@ export function PlaylistSelector({ info, submitting, onDownloadBatch }: Playlist
               key={entry.id}
               type="button"
               onClick={() => toggle(entry.id)}
-              className={`flex min-h-[52px] w-full items-center gap-3 rounded-2xl border p-2.5 text-left transition ${
-                checked
-                  ? 'border-indigo-500/50 bg-indigo-500/10'
-                  : 'border-slate-200/80 bg-surface-elevated/60 dark:border-zinc-800'
+              className={`flex min-h-[52px] w-full items-center gap-3 px-3 py-2.5 text-left transition-colors duration-150 ${
+                checked ? 'bg-accent-tint' : 'hover:bg-surface-2'
               }`}
             >
               {checked ? (
-                <CheckSquare className="h-5 w-5 shrink-0 text-indigo-500" />
+                <CheckSquare className="h-5 w-5 shrink-0 text-accent" />
               ) : (
-                <Square className="h-5 w-5 shrink-0 text-ink-muted" />
+                <Square className="h-5 w-5 shrink-0 text-ink-3" />
               )}
               <div className="min-w-0 flex-1">
                 <p className="truncate text-sm font-medium text-ink">
                   {entry.index}. {entry.title}
                 </p>
                 {entry.duration && (
-                  <p className="text-[11px] text-ink-muted tabular-nums">
+                  <p className="text-xs text-ink-3 tabular-nums">
                     {formatDuration(entry.duration)}
                   </p>
                 )}
@@ -123,7 +121,7 @@ export function PlaylistSelector({ info, submitting, onDownloadBatch }: Playlist
           value={kind}
           onChange={(e) => setKind(e.target.value as 'video' | 'audio')}
           aria-label="Playlist format"
-          className="min-h-[44px] rounded-2xl border border-slate-200/80 bg-surface-elevated px-3 text-xs font-semibold text-ink dark:border-zinc-800"
+          className="min-h-[44px] rounded-control border border-border bg-surface-2 px-3 text-xs font-semibold text-ink focus:border-accent focus:outline-none"
         >
           <option value="video">Video (MP4)</option>
           <option value="audio">Audio (MP3 192kbps)</option>
@@ -134,7 +132,7 @@ export function PlaylistSelector({ info, submitting, onDownloadBatch }: Playlist
             value={height}
             onChange={(e) => setHeight(Number(e.target.value))}
             aria-label="Playlist resolution"
-            className="min-h-[44px] rounded-2xl border border-slate-200/80 bg-surface-elevated px-3 text-xs font-semibold text-ink dark:border-zinc-800"
+            className="min-h-[44px] rounded-control border border-border bg-surface-2 px-3 text-xs font-semibold text-ink focus:border-accent focus:outline-none"
           >
             <option value={1080}>1080p HD</option>
             <option value={720}>720p HD</option>
@@ -142,34 +140,46 @@ export function PlaylistSelector({ info, submitting, onDownloadBatch }: Playlist
             <option value={360}>360p</option>
           </select>
         ) : (
-          <div className="flex items-center justify-center rounded-2xl border border-slate-200/80 bg-surface-muted/60 text-xs font-semibold text-ink-muted dark:border-zinc-800">
-            MP3 • 192 kbps
+          <div className="flex items-center justify-center rounded-control border border-border bg-surface-2 text-xs font-medium text-ink-2">
+            MP3 · 192 kbps
           </div>
         )}
       </div>
 
-      <label className="flex min-h-[44px] cursor-pointer items-center justify-between rounded-2xl bg-surface-muted/60 px-3.5 py-2">
+      <div className="flex min-h-[44px] items-center justify-between border-t border-border pt-3">
         <span className="inline-flex items-center gap-2 text-xs font-semibold text-ink">
-          <Archive className="h-4 w-4 text-indigo-500" />
+          <Archive className="h-4 w-4 text-ink-2" />
           {t('playlist.asZip')}
         </span>
-        <input
-          type="checkbox"
-          checked={asZip}
-          onChange={(e) => setAsZip(e.target.checked)}
-          className="h-5 w-5 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
-        />
-      </label>
+        <button
+          type="button"
+          role="switch"
+          aria-checked={asZip}
+          aria-label={t('playlist.asZip')}
+          onClick={() => setAsZip((v) => !v)}
+          className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors duration-150 ${
+            asZip ? 'bg-accent' : 'bg-border-strong'
+          }`}
+        >
+          <span
+            className={`inline-block h-4 w-4 transform rounded-full bg-surface transition-transform duration-150 ${
+              asZip ? 'translate-x-6' : 'translate-x-1'
+            }`}
+          />
+        </button>
+      </div>
 
       <motion.button
         type="button"
-        whileTap={{ scale: 0.97 }}
+        whileTap={{ scale: 0.98 }}
         disabled={submitting || selectedIds.length === 0}
         onClick={handleStart}
-        className="flex min-h-[50px] w-full items-center justify-center gap-2 rounded-2xl brand-gradient px-5 text-sm font-bold text-white shadow-lg disabled:opacity-50"
+        className="flex h-[52px] w-full items-center justify-center gap-2 rounded-control bg-accent px-5 text-sm font-semibold text-accent-fg transition-colors duration-150 hover:bg-accent-hover disabled:cursor-not-allowed disabled:bg-surface-2 disabled:text-ink-3"
       >
         <Download className="h-4 w-4" />
-        {t('playlist.downloadSelected', { count: selectedIds.length })}
+        <span className="tabular-nums">
+          {t('playlist.downloadSelected', { count: selectedIds.length })}
+        </span>
       </motion.button>
     </div>
   );

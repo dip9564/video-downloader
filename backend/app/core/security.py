@@ -146,31 +146,41 @@ def validate_url_with_redirects(
     max_hops: int = 5,
     timeout: float = 5.0,
 ) -> str:
-    current = validate_url_syntax_and_ssrf(url, blocked_domains=blocked_domains)
+    original = validate_url_syntax_and_ssrf(url, blocked_domains=blocked_domains)
+    current = original
 
     try:
-        with httpx.Client(follow_redirects=False, timeout=timeout) as client:
+        with httpx.Client(
+            follow_redirects=False,
+            timeout=timeout,
+            headers={
+                "User-Agent": (
+                    "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) "
+                    "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+                )
+            },
+        ) as client:
             for _ in range(max_hops):
                 try:
                     resp = client.head(current)
                 except httpx.HTTPError:
                     # Network unreachable or server refuses HEAD; yt-dlp will handle or fail cleanly
-                    return current
+                    return original
 
                 if resp.status_code in (301, 302, 303, 307, 308):
                     location = resp.headers.get("location")
                     if not location:
-                        return current
+                        return original
                     next_url = urljoin(current, location)
                     current = validate_url_syntax_and_ssrf(next_url, blocked_domains=blocked_domains)
                     continue
-                return current
+                return original
     except AppError:
         raise
     except Exception:
-        return current
+        return original
 
-    raise AppError(ErrorCode.INVALID_URL, "Too many redirects while checking URL.", status_code=400)
+    return original
 
 
 def sanitize_filename(name: str, max_length: int = 120) -> str:

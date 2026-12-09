@@ -6,27 +6,45 @@ export default {
   theme: {
     extend: {
       fontFamily: {
-        sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+        sans: ['Geist Sans', 'Inter', 'system-ui', '-apple-system', 'sans-serif'],
+        display: ['Bricolage Grotesque', 'Geist Sans', 'system-ui', 'sans-serif'],
       },
       colors: {
+        bg: 'var(--bg)',
         surface: {
-          DEFAULT: 'rgb(var(--surface) / <alpha-value>)',
-          elevated: 'rgb(var(--surface-elevated) / <alpha-value>)',
-          muted: 'rgb(var(--surface-muted) / <alpha-value>)',
+          DEFAULT: 'var(--surface)',
+          2: 'var(--surface-2)',
+        },
+        border: {
+          DEFAULT: 'var(--border)',
+          strong: 'var(--border-strong)',
         },
         ink: {
-          DEFAULT: 'rgb(var(--ink) / <alpha-value>)',
-          muted: 'rgb(var(--ink-muted) / <alpha-value>)',
+          DEFAULT: 'var(--text)',
+          2: 'var(--text-2)',
+          3: 'var(--text-3)',
         },
         accent: {
-          violet: 'rgb(var(--accent-violet) / <alpha-value>)',
-          indigo: 'rgb(var(--accent-indigo) / <alpha-value>)',
-          cyan: 'rgb(var(--accent-cyan) / <alpha-value>)',
+          DEFAULT: 'var(--accent)',
+          hover: 'var(--accent-hover)',
+          tint: 'var(--accent-tint)',
+          fg: 'var(--on-accent)',
         },
+        success: {
+          DEFAULT: 'var(--success)',
+          fg: 'var(--on-success)',
+        },
+        error: 'var(--error)',
+        warning: 'var(--warning)',
+      },
+      borderRadius: {
+        card: '14px',
+        control: '12px',
+        chip: '8px',
+        sheet: '20px',
       },
       boxShadow: {
-        soft: '0 8px 30px rgba(15, 23, 42, 0.06)',
-        glow: '0 0 0 4px rgba(99, 102, 241, 0.22)',
+        card: 'var(--card-shadow)',
       },
     },
   },

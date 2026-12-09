@@ -19,8 +19,8 @@ const OfflinePage = lazy(() => import('./pages/OfflinePage'));
 function PageFallback() {
   return (
     <div className="mx-auto max-w-[480px] space-y-4">
-      <div className="h-12 w-full rounded-2xl skeleton-shimmer" />
-      <div className="h-48 w-full rounded-3xl skeleton-shimmer" />
+      <div className="h-12 w-full rounded-control skeleton-shimmer" />
+      <div className="h-48 w-full rounded-card skeleton-shimmer" />
     </div>
   );
 }
@@ -31,7 +31,7 @@ export function App() {
   const [showColdStart, setShowColdStart] = useState(false);
   const [offline, setOffline] = useState(false);
 
-  // Sync dark/light/system theme to <html>
+  // Sync dark/light/system theme to <html> and <meta name="theme-color">
   useEffect(() => {
     const root = document.documentElement;
     const mq = window.matchMedia('(prefers-color-scheme: dark)');
@@ -39,6 +39,11 @@ export function App() {
     const apply = () => {
       const dark = theme === 'dark' || (theme === 'system' && mq.matches);
       root.classList.toggle('dark', dark);
+      root.setAttribute('data-theme', dark ? 'dark' : 'light');
+      const metaTheme = document.querySelector('meta[name="theme-color"]');
+      if (metaTheme) {
+        metaTheme.setAttribute('content', dark ? '#0F0F11' : '#FAF8F5');
+      }
     };
 
     apply();
@@ -60,7 +65,7 @@ export function App() {
       setOffline(true);
       setShowColdStart(true);
     } finally {
-      if (slowTimer !== undefined) window.clearTimeout(slowTimer);
+      window.clearTimeout(slowTimer);
     }
   }, []);
 
@@ -78,12 +83,12 @@ export function App() {
 
   return (
     <BrowserRouter>
-      <div className="min-h-dvh-safe flex flex-col bg-surface text-ink">
+      <div className="min-h-dvh-safe flex flex-col bg-bg text-ink">
         <Header />
         <ToastContainer />
 
-        <main className="pb-safe-nav flex-1 px-4 pt-5 lg:pb-12">
-          <div className="mx-auto max-w-5xl">
+        <main className="pb-safe-nav flex-1 px-4 pt-6 lg:pb-14 lg:pt-8">
+          <div className="mx-auto max-w-[1100px]">
             <ColdStartBanner
               visible={showColdStart && !backendReady}
               offline={offline}

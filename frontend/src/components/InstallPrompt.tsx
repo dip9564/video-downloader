@@ -46,13 +46,13 @@ export function InstallPrompt() {
   };
 
   return (
-    <div className="glass-card mb-4 flex items-center gap-3 rounded-2xl p-3.5 shadow-soft">
-      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl brand-gradient text-white">
+    <div className="surface-card mb-4 flex items-center gap-3 p-3.5">
+      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-chip bg-accent-tint text-accent">
         <Smartphone className="h-5 w-5" />
       </div>
       <div className="min-w-0 flex-1">
         <p className="text-xs font-semibold text-ink">{t('install.title')}</p>
-        <p className="text-[11px] text-ink-muted">
+        <p className="text-xs text-ink-3">
           {deferredPrompt ? t('install.body') : t('install.iosHint')}
         </p>
       </div>
@@ -60,7 +60,7 @@ export function InstallPrompt() {
         <button
           type="button"
           onClick={() => void handleInstall()}
-          className="inline-flex min-h-[36px] items-center gap-1.5 rounded-xl brand-gradient px-3 text-xs font-semibold text-white"
+          className="inline-flex min-h-[40px] items-center gap-1.5 rounded-chip bg-accent px-3 text-xs font-semibold text-accent-fg transition-colors duration-150 hover:bg-accent-hover"
         >
           <Download className="h-3.5 w-3.5" />
           {t('install.button')}
@@ -70,7 +70,7 @@ export function InstallPrompt() {
         type="button"
         onClick={dismissInstall}
         aria-label="Dismiss install hint"
-        className="flex h-9 w-9 items-center justify-center rounded-xl text-ink-muted hover:bg-surface-muted"
+        className="flex h-11 w-11 items-center justify-center rounded-chip text-ink-3 transition-colors duration-150 hover:bg-surface-2 hover:text-ink"
       >
         <X className="h-4 w-4" />
       </button>

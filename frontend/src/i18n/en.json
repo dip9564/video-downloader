@@ -1,6 +1,8 @@
 {
   "app": {
-    "tagline": "Paste a video link, pick your format, save in seconds.",
+    "headlinePre": "Paste a link. Get the ",
+    "headlineWord": "file.",
+    "tagline": "Video, audio, thumbnails and GIFs from the sites you use.",
     "legalNotice": "Only download content you own or have permission to download.",
     "coldStartTitle": "Waking up the server…",
     "coldStartBody": "Free-tier cold start can take up to 60 seconds. Actions will unlock automatically."
@@ -32,7 +34,7 @@
     "endTime": "End",
     "gifHint": "Creates a smooth 480px GIF (max 15 seconds).",
     "thumbHint": "Downloads the highest-resolution cover image as JPG.",
-    "downloadBtn": "Download Now",
+    "downloadBtn": "Download",
     "downloadingBtn": "Starting…"
   },
   "playlist": {

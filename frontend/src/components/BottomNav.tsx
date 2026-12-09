@@ -24,7 +24,7 @@ export function BottomNav() {
   return (
     <nav
       aria-label="Primary mobile navigation"
-      className="glass-card bottom-safe fixed inset-x-0 bottom-0 z-40 border-t lg:hidden"
+      className="bottom-safe fixed inset-x-0 bottom-0 z-40 border-t border-border bg-surface lg:hidden"
     >
       <div className="mx-auto grid max-w-md grid-cols-4 px-2 py-1.5">
         {items.map(({ to, label, Icon, badge }) => (
@@ -33,15 +33,15 @@ export function BottomNav() {
             to={to}
             end={to === '/'}
             className={({ isActive }) =>
-              `relative flex min-h-[48px] flex-col items-center justify-center gap-0.5 rounded-2xl text-[11px] font-semibold transition ${
-                isActive ? 'text-indigo-500' : 'text-ink-muted hover:text-ink'
+              `relative flex min-h-[48px] flex-col items-center justify-center gap-0.5 rounded-control text-[11px] font-semibold transition-colors duration-150 ${
+                isActive ? 'text-accent' : 'text-ink-2 hover:text-ink'
               }`
             }
           >
             <div className="relative">
               <Icon className="h-5 w-5" />
               {badge > 0 && (
-                <span className="absolute -right-2 -top-1.5 flex h-4 min-w-[16px] items-center justify-center rounded-full brand-gradient px-1 text-[10px] font-bold text-white tabular-nums">
+                <span className="absolute -right-2 -top-1.5 flex h-4 min-w-[16px] items-center justify-center rounded-chip bg-accent px-1 text-[10px] font-bold text-accent-fg tabular-nums">
                   {badge}
                 </span>
               )}

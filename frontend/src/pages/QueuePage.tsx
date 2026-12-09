@@ -8,8 +8,10 @@ export default function QueuePage() {
   const { order, jobs } = useJobsStore();
 
   return (
-    <div className="mx-auto max-w-[480px] space-y-4 lg:max-w-2xl">
-      <h1 className="text-xl font-bold text-ink">{t('queue.title')}</h1>
+    <div className="mx-auto max-w-[540px] space-y-4 lg:max-w-2xl">
+      <h1 className="font-display text-2xl font-bold tracking-tight text-ink">
+        {t('queue.title')}
+      </h1>
       {order.length === 0 ? (
         <EmptyState
           variant="queue"

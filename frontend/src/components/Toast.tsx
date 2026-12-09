@@ -18,30 +18,39 @@ export function ToastContainer() {
               : toast.variant === 'error'
                 ? AlertCircle
                 : Info;
-          const colorClass =
+          const borderBarClass =
             toast.variant === 'success'
-              ? 'text-emerald-500'
+              ? 'border-l-success'
               : toast.variant === 'error'
-                ? 'text-rose-500'
+                ? 'border-l-error'
                 : toast.variant === 'warning'
-                  ? 'text-amber-500'
-                  : 'text-indigo-500';
+                  ? 'border-l-warning'
+                  : 'border-l-accent';
+          const iconColorClass =
+            toast.variant === 'success'
+              ? 'text-success'
+              : toast.variant === 'error'
+                ? 'text-error'
+                : toast.variant === 'warning'
+                  ? 'text-warning'
+                  : 'text-accent';
 
           return (
             <motion.div
               key={toast.id}
-              initial={{ opacity: 0, y: -16, scale: 0.96 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: -12, scale: 0.96 }}
-              className="pointer-events-auto glass-card flex w-full max-w-sm items-center gap-3 rounded-2xl px-4 py-3 shadow-lg"
+              initial={{ opacity: 0, y: -10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -8 }}
+              transition={{ duration: 0.18, ease: 'easeOut' }}
+              className={`pointer-events-auto surface-card flex w-full max-w-sm items-center gap-3 border-l-[3px] px-4 py-3 ${borderBarClass}`}
             >
-              <Icon className={`h-5 w-5 shrink-0 ${colorClass}`} />
+              <Icon className={`h-4 w-4 shrink-0 ${iconColorClass}`} />
               <p className="flex-1 text-sm font-medium text-ink">{toast.message}</p>
               <button
                 type="button"
                 onClick={() => dismiss(toast.id)}
                 aria-label="Dismiss notification"
-                className="flex h-8 w-8 items-center justify-center rounded-full text-ink-muted hover:bg-surface-muted hover:text-ink"
+                className="flex h-9 w-9 items-center justify-center rounded-chip text-ink-3 transition-colors duration-150 hover:bg-surface-2 hover:text-ink"
               >
                 <X className="h-4 w-4" />
               </button>

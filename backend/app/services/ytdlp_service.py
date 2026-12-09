@@ -445,6 +445,21 @@ def execute_download_job(
         raw_thumb.unlink(missing_ok=True)
         return out_jpg, f"{safe_base}.jpg", "image/jpeg"
 
+    # Optional trim ranges
+    trim_start = req.trim_start
+    trim_end = req.trim_end
+    if req.kind == JobKind.GIF:
+        start = trim_start or 0.0
+        max_gif_end = start + float(settings.GIF_MAX_DURATION_SECONDS)
+        end = min(trim_end, max_gif_end) if trim_end is not None else max_gif_end
+        if duration and end > duration:
+            end = float(duration)
+        if end <= start:
+            end = start + min(5.0, float(settings.GIF_MAX_DURATION_SECONDS))
+        trim_start, trim_end = start, end
+
+    has_trim = trim_start is not None or trim_end is not None
+
     # Progress hook shared for yt-dlp downloads
     def progress_hook(d: Dict[str, Any]) -> None:
         if cancel_event.is_set():
@@ -457,7 +472,14 @@ def execute_download_job(
             pct = min(max(pct, 0.0), 95.0)
             speed = d.get("speed")
             eta = d.get("eta")
-            if total and total > settings.max_filesize_bytes:
+            if has_trim:
+                if downloaded > settings.max_filesize_bytes:
+                    raise AppError(
+                        ErrorCode.TOO_LARGE,
+                        f"Trimmed download exceeds the {settings.MAX_FILESIZE_MB} MB size limit.",
+                        status_code=422,
+                    )
+            elif total and total > settings.max_filesize_bytes:
                 raise AppError(
                     ErrorCode.TOO_LARGE,
                     f"File exceeds the {settings.MAX_FILESIZE_MB} MB size limit.",
@@ -486,26 +508,13 @@ def execute_download_job(
     ydl_opts.update(
         {
             "outtmpl": str(workdir / "media.%(ext)s"),
-            "max_filesize": settings.max_filesize_bytes,
             "progress_hooks": [progress_hook],
             "postprocessor_hooks": [postprocessor_hook],
         }
     )
+    if not has_trim:
+        ydl_opts["max_filesize"] = settings.max_filesize_bytes
 
-    # Optional trim ranges
-    trim_start = req.trim_start
-    trim_end = req.trim_end
-    if req.kind == JobKind.GIF:
-        start = trim_start or 0.0
-        max_gif_end = start + float(settings.GIF_MAX_DURATION_SECONDS)
-        end = min(trim_end, max_gif_end) if trim_end is not None else max_gif_end
-        if duration and end > duration:
-            end = float(duration)
-        if end <= start:
-            end = start + min(5.0, float(settings.GIF_MAX_DURATION_SECONDS))
-        trim_start, trim_end = start, end
-
-    has_trim = trim_start is not None or trim_end is not None
     if has_trim:
         s_val = float(trim_start or 0.0)
         e_val = float(trim_end if trim_end is not None else (duration or s_val + 3600.0))

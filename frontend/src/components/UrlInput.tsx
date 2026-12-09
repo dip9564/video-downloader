@@ -76,8 +76,10 @@ export function UrlInput({ value, onChange, onSubmit, loading, disabled }: UrlIn
   return (
     <form onSubmit={handleFormSubmit} className="w-full" noValidate>
       <div
-        className={`glass-card flex items-center gap-1.5 rounded-2xl p-2 transition-all duration-200 ${
-          focused ? 'border-indigo-500/70 shadow-glow' : 'shadow-soft'
+        className={`flex h-[52px] items-center gap-1.5 rounded-control border bg-surface px-1.5 transition-all duration-150 ${
+          focused
+            ? 'border-accent ring-[3px] ring-accent-tint'
+            : 'border-border hover:border-border-strong'
         }`}
       >
         <input
@@ -98,42 +100,43 @@ export function UrlInput({ value, onChange, onSubmit, loading, disabled }: UrlIn
           placeholder={t('input.placeholder')}
           aria-label="Video or playlist URL"
           disabled={disabled}
-          className="min-h-[46px] min-w-0 flex-1 bg-transparent px-3 text-base text-ink placeholder:text-ink-muted focus:outline-none disabled:opacity-60"
+          className="h-full min-w-0 flex-1 bg-transparent px-2.5 text-sm text-ink placeholder:text-ink-3 focus:outline-none disabled:opacity-60 sm:text-base"
         />
 
         {value ? (
           <motion.button
             type="button"
-            whileTap={{ scale: 0.94 }}
+            whileTap={{ scale: 0.98 }}
             onClick={() => {
               onChange('');
               setValidationError(null);
               inputRef.current?.focus();
             }}
             aria-label={t('input.clear')}
-            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-ink-muted hover:bg-surface-muted hover:text-ink"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-chip text-ink-2 transition-colors duration-150 hover:bg-surface-2 hover:text-ink"
           >
             <X className="h-4 w-4" />
           </motion.button>
         ) : (
           <motion.button
             type="button"
-            whileTap={{ scale: 0.97 }}
+            whileTap={{ scale: 0.98 }}
             onClick={() => void handlePasteButton()}
             disabled={disabled}
-            className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-xl bg-surface-muted px-3 text-xs font-semibold text-ink hover:bg-slate-200/80 dark:hover:bg-zinc-700"
+            aria-label={t('input.paste')}
+            className="inline-flex h-11 shrink-0 items-center gap-1.5 rounded-chip px-2.5 text-xs font-medium text-ink-2 transition-colors duration-150 hover:bg-surface-2 hover:text-ink"
           >
-            <ClipboardPaste className="h-4 w-4 text-indigo-500" />
+            <ClipboardPaste className="h-4 w-4" />
             <span>{t('input.paste')}</span>
           </motion.button>
         )}
 
         <motion.button
           type="submit"
-          whileTap={{ scale: 0.97 }}
+          whileTap={{ scale: 0.98 }}
           disabled={disabled || loading || !value.trim()}
           aria-label={t('input.fetch')}
-          className="inline-flex min-h-[44px] shrink-0 items-center justify-center gap-2 rounded-xl brand-gradient px-4 text-sm font-semibold text-white shadow-md transition disabled:cursor-not-allowed disabled:opacity-50"
+          className="inline-flex h-10 shrink-0 items-center justify-center gap-2 rounded-chip bg-accent px-4 text-sm font-semibold text-accent-fg transition-colors duration-150 hover:bg-accent-hover disabled:cursor-not-allowed disabled:bg-surface-2 disabled:text-ink-3"
         >
           {loading ? (
             <Loader2 className="h-4 w-4 animate-spin" />
@@ -145,7 +148,7 @@ export function UrlInput({ value, onChange, onSubmit, loading, disabled }: UrlIn
       </div>
 
       {validationError && (
-        <p role="alert" className="mt-2 px-1 text-xs font-medium text-rose-500">
+        <p role="alert" className="mt-2 px-1 text-xs font-medium text-error">
           {validationError}
         </p>
       )}

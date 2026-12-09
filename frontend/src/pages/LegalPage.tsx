@@ -43,31 +43,40 @@ export default function LegalPage() {
   };
 
   return (
-    <div className="mx-auto max-w-[480px] space-y-5 lg:max-w-2xl">
-      <div className="flex gap-1.5 rounded-2xl bg-surface-muted p-1.5">
+    <div className="mx-auto max-w-[540px] space-y-5 lg:max-w-2xl">
+      <div className="flex gap-1 rounded-control bg-surface-2 p-1">
         {(
           [
             { id: 'terms', label: t('legal.terms') },
             { id: 'privacy', label: t('legal.privacy') },
             { id: 'dmca', label: t('legal.dmca') },
           ] as const
-        ).map((tab) => (
-          <button
-            key={tab.id}
-            type="button"
-            onClick={() => setParams({ tab: tab.id })}
-            className={`min-h-[42px] flex-1 rounded-xl px-3 text-xs font-semibold transition ${
-              activeTab === tab.id ? 'brand-gradient text-white shadow-sm' : 'text-ink-muted'
-            }`}
-          >
-            {tab.label}
-          </button>
-        ))}
+        ).map((tab) => {
+          const active = activeTab === tab.id;
+          return (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => setParams({ tab: tab.id })}
+              className={`relative min-h-[44px] flex-1 rounded-chip px-3 text-xs font-semibold transition-colors duration-150 ${
+                active ? 'bg-surface text-ink' : 'text-ink-2 hover:text-ink'
+              }`}
+            >
+              <span>{tab.label}</span>
+              {active && (
+                <span
+                  aria-hidden="true"
+                  className="absolute inset-x-3 bottom-0 h-[2px] bg-accent"
+                />
+              )}
+            </button>
+          );
+        })}
       </div>
 
       {activeTab === 'terms' && (
-        <article className="glass-card space-y-3 rounded-3xl p-5 text-sm leading-relaxed text-ink-muted shadow-soft">
-          <h1 className="text-lg font-bold text-ink">
+        <article className="surface-card space-y-3 p-5 text-sm leading-relaxed text-ink-2">
+          <h1 className="font-display text-xl font-bold text-ink">
             {APP_CONFIG.name} — {t('legal.terms')}
           </h1>
           <p>
@@ -85,8 +94,8 @@ export default function LegalPage() {
       )}
 
       {activeTab === 'privacy' && (
-        <article className="glass-card space-y-3 rounded-3xl p-5 text-sm leading-relaxed text-ink-muted shadow-soft">
-          <h1 className="text-lg font-bold text-ink">
+        <article className="surface-card space-y-3 p-5 text-sm leading-relaxed text-ink-2">
+          <h1 className="font-display text-xl font-bold text-ink">
             {APP_CONFIG.name} — {t('legal.privacy')}
           </h1>
           <p>
@@ -102,18 +111,18 @@ export default function LegalPage() {
       )}
 
       {activeTab === 'dmca' && (
-        <div className="glass-card rounded-3xl p-5 shadow-soft">
-          <h1 className="text-lg font-bold text-ink">{t('legal.dmca')}</h1>
-          <p className="mt-1 text-xs text-ink-muted">
+        <div className="surface-card p-5">
+          <h1 className="font-display text-xl font-bold text-ink">{t('legal.dmca')}</h1>
+          <p className="mt-1 text-xs text-ink-3">
             Submit a takedown or abuse notice below. Reports are logged in our database for review.
           </p>
 
           {reportId ? (
-            <div className="mt-4 flex items-start gap-3 rounded-2xl bg-emerald-500/10 p-4 text-sm text-emerald-600 dark:text-emerald-400">
+            <div className="mt-4 flex items-start gap-3 border-l-[3px] border-l-success bg-surface-2 p-4 text-sm text-success">
               <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0" />
               <div>
                 <p className="font-semibold">{t('legal.reportSent')}</p>
-                <p className="mt-1 font-mono text-xs">{reportId}</p>
+                <p className="mt-1 font-mono text-xs text-ink-2">{reportId}</p>
               </div>
             </div>
           ) : (
@@ -124,7 +133,7 @@ export default function LegalPage() {
                 placeholder="Your full name"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                className="min-h-[44px] w-full rounded-2xl border border-slate-200/80 bg-surface-elevated px-3.5 text-sm text-ink dark:border-zinc-800"
+                className="min-h-[44px] w-full rounded-control border border-border bg-surface-2 px-3.5 text-sm text-ink placeholder:text-ink-3 focus:border-accent focus:outline-none"
               />
               <input
                 required
@@ -132,7 +141,7 @@ export default function LegalPage() {
                 placeholder="Contact email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="min-h-[44px] w-full rounded-2xl border border-slate-200/80 bg-surface-elevated px-3.5 text-sm text-ink dark:border-zinc-800"
+                className="min-h-[44px] w-full rounded-control border border-border bg-surface-2 px-3.5 text-sm text-ink placeholder:text-ink-3 focus:border-accent focus:outline-none"
               />
               <input
                 required
@@ -140,7 +149,7 @@ export default function LegalPage() {
                 placeholder="Reported URL (https://...)"
                 value={infringingUrl}
                 onChange={(e) => setInfringingUrl(e.target.value)}
-                className="min-h-[44px] w-full rounded-2xl border border-slate-200/80 bg-surface-elevated px-3.5 text-sm text-ink dark:border-zinc-800"
+                className="min-h-[44px] w-full rounded-control border border-border bg-surface-2 px-3.5 text-sm text-ink placeholder:text-ink-3 focus:border-accent focus:outline-none"
               />
               <textarea
                 required
@@ -149,15 +158,15 @@ export default function LegalPage() {
                 placeholder="Describe the copyrighted work and your ownership or authority..."
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
-                className="w-full rounded-2xl border border-slate-200/80 bg-surface-elevated p-3.5 text-sm text-ink dark:border-zinc-800"
+                className="w-full rounded-control border border-border bg-surface-2 p-3.5 text-sm text-ink placeholder:text-ink-3 focus:border-accent focus:outline-none"
               />
-              <label className="flex cursor-pointer items-start gap-2.5 text-xs text-ink-muted">
+              <label className="flex min-h-[44px] cursor-pointer items-start gap-2.5 text-xs text-ink-2">
                 <input
                   type="checkbox"
                   required
                   checked={sworn}
                   onChange={(e) => setSworn(e.target.checked)}
-                  className="mt-0.5 h-4 w-4 rounded border-slate-300 text-indigo-600"
+                  className="mt-0.5 h-4 w-4 rounded border-border-strong accent-[var(--accent)]"
                 />
                 <span>
                   I have a good-faith belief that the reported use is not authorized by the rights
@@ -167,7 +176,7 @@ export default function LegalPage() {
               <button
                 type="submit"
                 disabled={submitting}
-                className="inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-2xl brand-gradient px-4 text-sm font-bold text-white disabled:opacity-50"
+                className="inline-flex h-[48px] w-full items-center justify-center gap-2 rounded-control bg-accent px-4 text-sm font-semibold text-accent-fg transition-colors duration-150 hover:bg-accent-hover disabled:bg-surface-2 disabled:text-ink-3"
               >
                 <Send className="h-4 w-4" />
                 {t('legal.submitReport')}

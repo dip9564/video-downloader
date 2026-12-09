@@ -114,26 +114,27 @@ export function ErrorState({ code = 'INTERNAL_ERROR', message, onRetry, onDismis
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 10 }}
+      initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.2, ease: 'easeOut' }}
       role="alert"
-      className="rounded-3xl border border-rose-500/25 bg-rose-500/5 p-5 dark:bg-rose-500/10"
+      className="surface-card border-l-[3px] border-l-error p-5"
     >
       <div className="flex items-start gap-3.5">
-        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-rose-500/15 text-rose-500">
+        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-control bg-surface-2 text-error">
           <Icon className="h-5 w-5" />
         </div>
         <div className="min-w-0 flex-1">
           <h3 className="text-sm font-semibold text-ink">{entry.title}</h3>
-          {message && <p className="mt-1 text-sm text-ink-muted">{message}</p>}
-          <p className="mt-2 text-xs text-ink-muted">{entry.suggestion}</p>
+          {message && <p className="mt-1 text-sm text-ink-2">{message}</p>}
+          <p className="mt-1.5 text-xs text-ink-3">{entry.suggestion}</p>
           <div className="mt-4 flex flex-wrap gap-2">
             {onRetry && (
               <motion.button
                 type="button"
-                whileTap={{ scale: 0.97 }}
+                whileTap={{ scale: 0.98 }}
                 onClick={onRetry}
-                className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-rose-500 px-4 text-xs font-semibold text-white shadow-sm hover:bg-rose-600"
+                className="inline-flex min-h-[44px] items-center gap-2 rounded-control bg-accent px-4 text-xs font-semibold text-accent-fg transition-colors duration-150 hover:bg-accent-hover"
               >
                 <RefreshCw className="h-3.5 w-3.5" />
                 Try Again
@@ -143,7 +144,7 @@ export function ErrorState({ code = 'INTERNAL_ERROR', message, onRetry, onDismis
               <button
                 type="button"
                 onClick={onDismiss}
-                className="min-h-[44px] rounded-xl px-3 text-xs font-medium text-ink-muted hover:bg-surface-muted hover:text-ink"
+                className="min-h-[44px] rounded-control px-3 text-xs font-medium text-ink-2 transition-colors duration-150 hover:bg-surface-2 hover:text-ink"
               >
                 Dismiss
               </button>
