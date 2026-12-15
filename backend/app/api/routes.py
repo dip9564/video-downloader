@@ -54,7 +54,9 @@ async def health_check(settings: Settings = Depends(get_settings)) -> HealthResp
         ffmpeg_available=ffmpeg_ok,
         ffmpeg_version=ffmpeg_ver,
     )
-
+@router.head("/health", status_code=200)
+async def health_check_head():
+    return Response(status_code=200)
 
 @router.post("/info", response_model=InfoResponse)
 @limiter.limit(lambda: get_settings().RATE_LIMIT_INFO)
